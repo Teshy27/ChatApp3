@@ -3,13 +3,12 @@ package loginandregistration;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 
-
 public class Login {
     private String username;
     private String password;
     private String cellPhoneNumber;
-    private final String firstName;
-    private final String lastName;
+    private String firstName;
+    private String lastName;
     
     // Constructor
     public Login(String firstName, String lastName) {
@@ -17,30 +16,47 @@ public class Login {
         this.lastName = lastName;
     }
     
+    // Empty constructor
+    public Login() {
+    }
     
+    /**
+     * Checks if username contains underscore and is no more than 5 characters
+     */
     public boolean checkUserName(String username) {
         return username.contains("_") && username.length() <= 5;
     }
     
-    
+    /**
+     * Checks password complexity requirements
+     */
     public boolean checkPasswordComplexity(String password) {
+        // Simple validation without complex regex
+        if (password.length() < 8) return false;
         
-        String passwordPattern = "^(?=.[A-Z])(?=.[0-9])(?=.[!@#$%^&()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?]).{8,}$";
-        Pattern pattern = Pattern.compile(passwordPattern);
-        Matcher matcher = pattern.matcher(password);
-        return matcher.matches();
+        boolean hasCapital = false;
+        boolean hasNumber = false;
+        boolean hasSpecial = false;
+        
+        for (char c : password.toCharArray()) {
+            if (Character.isUpperCase(c)) hasCapital = true;
+            if (Character.isDigit(c)) hasNumber = true;
+            if (!Character.isLetterOrDigit(c) && !Character.isWhitespace(c)) hasSpecial = true;
+        }
+        
+        return hasCapital && hasNumber && hasSpecial;
     }
     
-   
+    /**
+     * Checks South African cell phone number format with international code
+     */
     public boolean checkCellPhoneNumber(String cellPhoneNumber) {
-        
-        String phonePattern = "^\\+27[0-9]{9}$";
-        Pattern pattern = Pattern.compile(phonePattern);
-        Matcher matcher = pattern.matcher(cellPhoneNumber);
-        return matcher.matches();
+        return cellPhoneNumber.matches("^\\+27[0-9]{9}$");
     }
     
-    
+    /**
+     * Registers user with validation messages
+     */
     public String registerUser(String username, String password, String cellPhoneNumber) {
         boolean isUsernameValid = checkUserName(username);
         boolean isPasswordValid = checkPasswordComplexity(password);
@@ -66,12 +82,16 @@ public class Login {
         return "Username successfully captured.\nPassword successfully captured.\nCell phone number successfully added.\nUser registered successfully!";
     }
     
-    
+    /**
+     * Verifies login credentials
+     */
     public boolean loginUser(String enteredUsername, String enteredPassword) {
         return enteredUsername.equals(this.username) && enteredPassword.equals(this.password);
     }
     
-    
+    /**
+     * Returns login status message
+     */
     public String returnLoginStatus(String enteredUsername, String enteredPassword) {
         boolean loginSuccess = loginUser(enteredUsername, enteredPassword);
         
@@ -82,7 +102,7 @@ public class Login {
         }
     }
     
-    
+    // Getters
     public String getUsername() { return username; }
     public String getPassword() { return password; }
     public String getCellPhoneNumber() { return cellPhoneNumber; }

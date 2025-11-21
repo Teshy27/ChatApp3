@@ -7,16 +7,23 @@ package loginandregistration;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
-
+/**
+ * Main application class for Login and Registration
+ */
 public class LoginAndRegistration extends JFrame {
     private JPanel loginPanel, registerPanel;
     private JTextField txtLoginUsername, txtRegFirstName, txtRegLastName, txtRegUsername, txtRegCell;
     private JPasswordField txtLoginPassword, txtRegPassword;
     private JButton btnLogin, btnGoToRegister, btnRegister, btnBackToLogin;
     private Login registeredUser;
+    private ChatDataManager dataManager;
 
     public LoginAndRegistration() {
+        // Initialize data manager for Part 3
+        dataManager = new ChatDataManager();
+        
         setTitle("Login & Registration");
         setSize(350, 400);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -127,29 +134,38 @@ public class LoginAndRegistration extends JFrame {
             switchToPanel(loginPanel);
         });
 
-        btnRegister.addActionListener((ActionEvent e) -> {
-            String firstName = txtRegFirstName.getText().trim();
-            String lastName = txtRegLastName.getText().trim();
-            String username = txtRegUsername.getText().trim();
-            String password = new String(txtRegPassword.getPassword());
-            String cellphone = txtRegCell.getText().trim();
-            
-            if (firstName.isEmpty() || lastName.isEmpty() || username.isEmpty() || password.isEmpty() || cellphone.isEmpty()) {
-                JOptionPane.showMessageDialog(LoginAndRegistration.this, "Please fill in all fields!");
-                return;
-            }
-            registeredUser = new Login(firstName, lastName);
-            String result = registeredUser.registerUser(username, password, cellphone);
-            JOptionPane.showMessageDialog(LoginAndRegistration.this, result);
-            if (result.contains("User registered successfully")) {
-                // Clear registration fields
-                txtRegFirstName.setText("");
-                txtRegLastName.setText("");
-                txtRegUsername.setText("");
-                txtRegPassword.setText("");
-                txtRegCell.setText("");
+        btnRegister.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String firstName = txtRegFirstName.getText().trim();
+                String lastName = txtRegLastName.getText().trim();
+                String username = txtRegUsername.getText().trim();
+                String password = new String(txtRegPassword.getPassword());
+                String cellphone = txtRegCell.getText().trim();
                 
-                switchToPanel(loginPanel);
+                // Validate required fields
+                if (firstName.isEmpty() || lastName.isEmpty() || username.isEmpty() || password.isEmpty() || cellphone.isEmpty()) {
+                    JOptionPane.showMessageDialog(LoginAndRegistration.this, "Please fill in all fields!");
+                    return;
+                }
+                
+                registeredUser = new Login(firstName, lastName);
+                String result = registeredUser.registerUser(username, password, cellphone);
+                JOptionPane.showMessageDialog(LoginAndRegistration.this, result);
+                
+                if (result.contains("User registered successfully")) {
+                    // PART 3: Store user in data manager
+                    dataManager.storeUser(registeredUser);
+                    
+                    // Clear registration fields
+                    txtRegFirstName.setText("");
+                    txtRegLastName.setText("");
+                    txtRegUsername.setText("");
+                    txtRegPassword.setText("");
+                    txtRegCell.setText("");
+                    
+                    switchToPanel(loginPanel);
+                }
             }
         });
 
@@ -161,7 +177,7 @@ public class LoginAndRegistration extends JFrame {
     }
     
     private void openChatApplication() {
-       
+        // Create and show the chat application (Part 3 integration)
         ChatApplication chatApp = new ChatApplication(registeredUser);
         chatApp.setVisible(true);
         this.dispose(); // Close login window
